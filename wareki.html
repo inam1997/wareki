@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="和暦・年齢">
+<meta name="theme-color" content="#DBE3DF">
+<title>西暦・和暦・年齢 早見表</title>
+<style>
+:root{
+  --desk:#DBE3DF;
+  --paper:#FCFCFA;
+  --ink:#16283A;
+  --ink-soft:#5C6E6B;
+  --ink-faint:#8B9A96;
+  --rule:#C3D0CA;
+  --rule-soft:#E4EAE6;
+  --shu:#BE3B2F;
+  --shu-wash:#FAEDEB;
+  --mincho:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP","MS PMincho",serif;
+  --gothic:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP","Meiryo",system-ui,sans-serif;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+
+body{
+  background:var(--desk);
+  color:var(--ink);
+  font-family:var(--gothic);
+  font-size:16px;
+  line-height:1.6;
+  font-feature-settings:"palt" 1;
+  padding:0 0 max(2rem,env(safe-area-inset-bottom));
+  -webkit-font-smoothing:antialiased;
+}
+
+.wrap{max-width:760px;margin:0 auto;padding:0 1rem}
+
+/* ---------- header ---------- */
+.masthead{padding:1.75rem 0 1.25rem}
+.masthead h1{
+  font-family:var(--mincho);
+  font-size:1.75rem;font-weight:600;letter-spacing:.06em;line-height:1.3;
+}
+.masthead h1 .sep{color:var(--shu);font-weight:400;padding:0 .1em}
+.masthead p{
+  font-size:.813rem;color:var(--ink-soft);margin-top:.6rem;max-width:46ch;line-height:1.75;
+}
+.masthead .hair{height:1px;background:var(--rule);margin-top:1.1rem;position:relative}
+.masthead .hair::before{
+  content:"";position:absolute;left:0;top:0;width:3.5rem;height:1px;background:var(--shu);
+}
+
+/* ---------- cards ---------- */
+.card{
+  background:var(--paper);
+  border:1px solid var(--rule);
+  border-radius:2px;
+  padding:1.1rem 1.1rem 1.25rem;
+  margin-bottom:1rem;
+  box-shadow:0 1px 0 rgba(22,40,58,.04);
+}
+.card-label{
+  font-size:.688rem;letter-spacing:.18em;color:var(--ink-faint);
+  padding-bottom:.65rem;margin-bottom:.9rem;border-bottom:1px solid var(--rule-soft);
+  display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;
+}
+.card-label .hint{letter-spacing:.02em;font-size:.688rem;color:var(--ink-faint);text-align:right}
+
+/* ---------- fields ---------- */
+.field-row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:.3rem}
+.field.grow{flex:1;min-width:10rem}
+input{
+  font-family:inherit;font-size:1rem;color:var(--ink);
+  background:#fff;border:1px solid var(--rule);border-radius:2px;
+  padding:.5rem .55rem;min-height:2.6rem;
+  font-variant-numeric:tabular-nums;
+}
+input:focus-visible,button:focus-visible{outline:2px solid var(--shu);outline-offset:1px}
+input[type="date"]{width:100%;max-width:15rem}
+#birth{width:100%;letter-spacing:.04em}
+.clear{
+  font-family:inherit;font-size:.688rem;letter-spacing:.1em;
+  border:1px solid var(--rule);background:transparent;color:var(--ink-soft);
+  padding:.4rem .7rem;border-radius:2px;cursor:pointer;
+  transition:background .15s,color .15s,border-color .15s;
+}
+.clear:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+.chips{display:flex;flex-wrap:wrap;align-items:stretch;gap:.35rem;margin-top:.65rem}
+.chips button{
+  font-family:var(--mincho);font-size:.813rem;letter-spacing:.06em;
+  border:1px solid var(--rule);background:transparent;color:var(--ink-soft);
+  padding:.28rem .62rem;border-radius:2px;cursor:pointer;
+  transition:background .15s,color .15s,border-color .15s;
+}
+.chips button:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chips button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chips .sep{width:1px;background:var(--rule);margin:.2rem .3rem}
+
+.fieldnote{font-size:.75rem;color:var(--ink-faint);margin-top:.75rem;line-height:2}
+.fieldnote .k{color:var(--ink-soft);letter-spacing:.1em;padding-right:.35em}
+.fieldnote code{
+  font-family:var(--gothic);background:var(--rule-soft);color:var(--ink-soft);
+  padding:.1em .38em;border-radius:2px;font-variant-numeric:tabular-nums;white-space:nowrap;
+  margin-right:.25em;
+}
+
+.asof-row{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .8rem}
+.asof-wa{font-family:var(--mincho);font-size:1rem;letter-spacing:.03em;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+
+.msg{
+  margin-top:.75rem;font-size:.813rem;line-height:1.6;
+  color:var(--shu);background:var(--shu-wash);
+  border-left:2px solid var(--shu);padding:.5rem .7rem;
+}
+.msg[hidden]{display:none}
+
+/* ---------- result ---------- */
+.result{background:var(--paper);border:1px solid var(--rule);border-radius:2px;margin-bottom:1rem}
+.result.empty .lines,.result.empty .age-block{display:none}
+.result-empty{
+  display:none;padding:1.5rem 1.1rem;font-size:.813rem;color:var(--ink-faint);
+  text-align:center;line-height:1.9;
+}
+.result.empty .result-empty{display:block}
+
+.lines{padding:.35rem 0}
+.line{display:flex;align-items:center;gap:.75rem;padding:.6rem 1.1rem}
+.line + .line{border-top:1px solid var(--rule-soft)}
+.line .tag{
+  font-size:.688rem;letter-spacing:.12em;color:var(--ink-faint);
+  width:2.6rem;flex:none;padding-top:.2em;
+}
+.line .val{
+  font-family:var(--mincho);font-size:1.313rem;letter-spacing:.03em;
+  flex:1;min-width:0;font-variant-numeric:tabular-nums;
+}
+.copy{
+  font-family:inherit;font-size:.688rem;letter-spacing:.1em;
+  border:1px solid var(--rule);background:transparent;color:var(--ink-soft);
+  padding:.32rem .6rem;border-radius:2px;cursor:pointer;flex:none;
+  transition:background .15s,color .15s,border-color .15s;
+}
+.copy:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.copy.done{background:var(--shu);border-color:var(--shu);color:#fff}
+
+.age-block{border-top:1px solid var(--rule);padding:1rem 1.1rem 1.15rem}
+.age-main{
+  font-family:var(--mincho);font-size:2.5rem;line-height:1;
+  letter-spacing:.02em;font-variant-numeric:tabular-nums;
+}
+.age-main .u{font-size:1.125rem;letter-spacing:.06em;padding-left:.1em}
+.age-sub{font-size:.813rem;color:var(--ink-soft);margin-top:.5rem;font-variant-numeric:tabular-nums}
+
+/* ---------- 対応表 ---------- */
+.tl-card{padding:0;overflow:hidden}
+.tl-head{
+  display:grid;grid-template-columns:3.9rem 4.3rem 3.3rem 1fr;
+  gap:.5rem;align-items:baseline;
+  font-size:.688rem;letter-spacing:.14em;color:var(--ink-faint);
+  padding:.5rem .9rem;border-bottom:1px solid var(--rule);
+  background:var(--paper);position:sticky;top:0;z-index:2;
+}
+.tl-scroll{max-height:24rem;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.tl-body{position:relative;padding:.25rem 0 .5rem}
+.tl-body::before{
+  content:"";position:absolute;left:.9rem;top:0;bottom:0;width:1px;background:var(--rule-soft);
+}
+.row{
+  display:grid;grid-template-columns:3.9rem 4.3rem 3.3rem 1fr;
+  gap:.5rem;align-items:baseline;
+  padding:.3rem .9rem;position:relative;
+  font-variant-numeric:tabular-nums;
+}
+.row .ce{font-size:.938rem;letter-spacing:.02em}
+.row .wa{font-family:var(--mincho);font-size:.938rem;letter-spacing:.02em;white-space:nowrap}
+.row .wa i{display:block;font-style:normal;line-height:1.4}
+.row .wa i.nw{color:var(--shu)}
+.row .ag{font-size:.938rem;color:var(--ink-soft);text-align:right}
+.row .note{font-size:.75rem;color:var(--ink-faint);letter-spacing:.02em;align-self:center}
+.row.future{opacity:.42}
+.row.now{background:var(--shu-wash)}
+.row.now::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--shu)}
+.row.now .ag{color:var(--shu);font-weight:600}
+.row.mark .note{color:var(--ink-soft)}
+
+.gengo{display:flex;align-items:center;gap:.6rem;padding:.45rem .9rem .4rem;margin:.3rem 0;position:relative}
+.gengo::after{content:"";flex:1;height:1px;background:var(--shu);opacity:.35}
+.gengo span{
+  font-family:var(--mincho);font-size:.813rem;color:var(--shu);letter-spacing:.06em;
+  background:var(--paper);padding-right:.4rem;font-variant-numeric:tabular-nums;
+}
+
+.tl-foot{
+  border-top:1px solid var(--rule-soft);padding:.7rem .9rem;
+  font-size:.75rem;color:var(--ink-faint);line-height:1.7;
+}
+.tl-foot[hidden]{display:none}
+.switch{display:inline-flex;align-items:center;gap:.4rem;cursor:pointer;letter-spacing:.02em}
+.switch input{width:1rem;height:1rem;min-height:0;accent-color:var(--shu)}
+
+/* ---------- footer ---------- */
+.colophon{
+  margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--rule);
+  font-size:.75rem;color:var(--ink-faint);line-height:1.9;
+}
+.colophon b{color:var(--ink-soft);font-weight:600}
+
+@media (min-width:900px){
+  .wrap{max-width:1020px;display:grid;grid-template-columns:1fr 1fr;gap:0 1.5rem;align-items:start}
+  .masthead,.colophon{grid-column:1 / -1}
+  .col-b{position:sticky;top:1rem}
+  .tl-scroll{max-height:34rem}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *{transition:none !important;scroll-behavior:auto !important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <h1>西暦<span class="sep">・</span>和暦<span class="sep">・</span>年齢 早見表</h1>
+    <p>西暦と和暦の対応表です。生年月日を入れると、和暦での表記と、任意の日付での満年齢が加わります。入力した内容はこの端末の中だけで処理され、どこにも送信されません。</p>
+    <div class="hair"></div>
+  </header>
+
+  <div class="col-a">
+    <!-- 生年月日 -->
+    <section class="card">
+      <div class="card-label">
+        <span>生年月日</span>
+        <span class="hint">西暦・和暦どちらでも</span>
+      </div>
+
+      <div class="field-row">
+        <div class="field grow">
+          <input type="text" id="birth" placeholder="1958.3.15 / S33.3.15"
+                 aria-label="生年月日" autocomplete="off"
+                 autocapitalize="characters" autocorrect="off" spellcheck="false"
+                 enterkeyhint="done">
+        </div>
+        <button type="button" class="clear" id="clear-birth">消す</button>
+      </div>
+
+      <div class="chips" id="chips" role="group" aria-label="先頭に入れる表記"></div>
+
+      <p class="fieldnote">
+        <span class="k">西暦</span><code>1958.3.15</code><code>1958年3月15日</code><code>19580315</code><br>
+        <span class="k">和暦</span><code>S33.3.15</code><code>昭和33年3月15日</code><code>S330315</code><br>
+        <span class="k"></span>元年は <code>令和元年5月1日</code> <code>令和1年5月1日</code> どちらでも入れられます。
+      </p>
+
+      <div class="msg" id="err" hidden role="alert"></div>
+    </section>
+
+    <!-- 基準日 -->
+    <section class="card">
+      <div class="card-label">
+        <span>基準日</span>
+        <span class="hint">この日の年齢を出します</span>
+      </div>
+      <div class="asof-row">
+        <input type="date" id="asof" aria-label="基準日" min="1873-01-01">
+        <span class="asof-wa" id="asof-wa"></span>
+        <button type="button" class="clear" id="today-btn">今日に戻す</button>
+      </div>
+    </section>
+
+    <!-- 結果 -->
+    <section class="result empty" id="result">
+      <div class="result-empty">生年月日を入れると、和暦表記と満年齢がここに出ます。</div>
+      <div class="lines">
+        <div class="line">
+          <span class="tag">和暦</span>
+          <span class="val" id="out-wa">—</span>
+          <button type="button" class="copy" data-src="out-wa">コピー</button>
+        </div>
+        <div class="line">
+          <span class="tag">西暦</span>
+          <span class="val" id="out-ce">—</span>
+          <button type="button" class="copy" data-src="out-ce">コピー</button>
+        </div>
+      </div>
+      <div class="age-block">
+        <div class="age-main" id="out-age">—<span class="u">歳</span></div>
+        <div class="age-sub" id="out-age-sub"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="col-b">
+    <!-- 対応表 -->
+    <section class="card tl-card">
+      <div class="tl-head">
+        <span>西暦</span><span>和暦</span><span style="text-align:right">年齢</span><span></span>
+      </div>
+      <div class="tl-scroll" id="tl-scroll">
+        <div class="tl-body" id="tl"></div>
+      </div>
+      <div class="tl-foot" id="tl-foot" hidden>
+        <label class="switch"><input type="checkbox" id="marks" checked>進学・節目の目安を表示</label>
+        <div id="tl-note" style="margin-top:.4rem"></div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="colophon">
+    <b>対応範囲</b>は明治6年（1873年）以降です。日本が太陽暦に切り替わった年で、これ以前は旧暦のため単純な対応ができません。<br>
+    <b>年齢</b>は満年齢（誕生日に1つ増える数え方）です。<br>
+    <b>改元日</b>は 明治45年7月30日→大正元年、大正15年12月25日→昭和元年、昭和64年1月8日→平成元年、平成31年5月1日→令和元年。同じ年に2つの元号がある年は両方を並べています。<br>
+    <b>進学の目安</b>は「4月2日〜翌4月1日生まれが同学年」の原則で計算した標準的な年で、留年・飛び級・海外在住歴などは反映しません。<br>
+    公的な書類に転記する前に、原本の日付と突き合わせてご確認ください。
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ===== 元号データ ===== */
+  var ERAS = [
+    {n:'明治', a:'明', r:'M', y:1868, s:new Date(1868,9,23)},
+    {n:'大正', a:'大', r:'T', y:1912, s:new Date(1912,6,30)},
+    {n:'昭和', a:'昭', r:'S', y:1926, s:new Date(1926,11,25)},
+    {n:'平成', a:'平', r:'H', y:1989, s:new Date(1989,0,8)},
+    {n:'令和', a:'令', r:'R', y:2019, s:new Date(2019,4,1)}
+  ];
+  ERAS.forEach(function(e,i){
+    if (i < ERAS.length-1){
+      var nx = ERAS[i+1].s;
+      e.end = new Date(nx.getFullYear(), nx.getMonth(), nx.getDate()-1);
+    } else { e.end = null; }
+    e.maxY = e.end ? (e.end.getFullYear() - e.y + 1) : 99;
+  });
+
+  function d0(y,m,d){ var x = new Date(y, m-1, d); x.setHours(0,0,0,0); return x; }
+  var MIN_DATE = d0(1873,1,1), MIN_YEAR = 1873;
+  var today = new Date(); today.setHours(0,0,0,0);
+
+  function valid(y,m,d){
+    var x = new Date(y, m-1, d);
+    return x.getFullYear()===y && x.getMonth()===m-1 && x.getDate()===d;
+  }
+  function eraOf(date){
+    for (var i=ERAS.length-1; i>=0; i--){ if (date >= ERAS[i].s) return ERAS[i]; }
+    return null;
+  }
+  function yLabel(n){ return n === 1 ? '元' : String(n); }
+  /* useNum が真なら「1年」、既定は「元年」 */
+  function fmtWareki(date, useNum){
+    var e = eraOf(date);
+    if (!e) return null;
+    var n = date.getFullYear() - e.y + 1;
+    return e.n + (useNum ? String(n) : yLabel(n)) + '年' + (date.getMonth()+1) + '月' + date.getDate() + '日';
+  }
+  function fmtSeireki(date){
+    return date.getFullYear() + '年' + (date.getMonth()+1) + '月' + date.getDate() + '日';
+  }
+  function iso(date){
+    var m = date.getMonth()+1, d = date.getDate();
+    return date.getFullYear() + '-' + (m<10?'0':'') + m + '-' + (d<10?'0':'') + d;
+  }
+  function ageAt(birth, at){
+    var a = at.getFullYear() - birth.getFullYear();
+    var md = at.getMonth() - birth.getMonth();
+    if (md < 0 || (md === 0 && at.getDate() < birth.getDate())) a--;
+    return a;
+  }
+  function monthsAt(birth, at){
+    var m = (at.getFullYear()-birth.getFullYear())*12 + (at.getMonth()-birth.getMonth());
+    if (at.getDate() < birth.getDate()) m--;
+    return m;
+  }
+  /* 改元年は2つの元号を返す（表では縦に積んで折り返しを避ける） */
+  function yearParts(year){
+    var starts = ERAS.filter(function(e){ return e.s.getFullYear() === year; });
+    var head = eraOf(d0(year,1,1));
+    var out = [];
+    if (head) out.push({t: head.a + yLabel(year - head.y + 1), nw:false});
+    starts.forEach(function(e){ out.push({t: e.a + '元', nw:true}); });
+    if (!out.length) out.push({t:'—', nw:false});
+    return out;
+  }
+  function cohortYear(birth){
+    var m = birth.getMonth()+1, d = birth.getDate();
+    return (m > 4 || (m === 4 && d >= 2)) ? birth.getFullYear() : birth.getFullYear()-1;
+  }
+  function milestones(birth){
+    var c = cohortYear(birth), by = birth.getFullYear(), map = {};
+    function put(y,t){ if(!map[y]) map[y]=t; else if(map[y].indexOf(t)<0) map[y] += '・' + t; }
+    put(by,'出生');
+    put(c+7,'小学校入学'); put(c+13,'中学校入学'); put(c+16,'高校入学'); put(c+19,'高校卒業');
+    put(by+18,'18歳'); put(by+20,'20歳'); put(by+40,'40歳'); put(by+65,'65歳');
+    return map;
+  }
+
+  /* ===== 生年月日の読み取り（西暦・和暦 兼用） ===== */
+  var ERA_HEAD = /^(明治|大正|昭和|平成|令和|明|大|昭|平|令|[MTSHRmtshr])\s*/;
+  var CE_HEAD  = /^(西暦|AD|ad|Ad)\s*/;
+
+  function toHalf(s){
+    return s.replace(/[０-９Ａ-Ｚａ-ｚ．－／　]/g, function(c){
+      if (c === '　') return ' ';
+      return String.fromCharCode(c.charCodeAt(0) - 0xFEE0);
+    });
+  }
+  function findEra(token){
+    var up = token.toUpperCase();
+    for (var i=0;i<ERAS.length;i++){
+      var e = ERAS[i];
+      if (e.n === token || e.a === token || e.r === up) return e;
+    }
+    return null;
+  }
+  function splitNums(rest){
+    return rest.split(/[^\d]+/).filter(function(x){ return x !== ''; }).map(Number);
+  }
+  function finish(dt, kind){
+    if (dt < MIN_DATE) return {date:null, msg:'明治6年（1873年）以降に対応しています。'};
+    if (dt > today)    return {date:null, msg:'未来の日付です。生年月日を確認してください。'};
+    return {date:dt, kind:kind};
+  }
+
+  function parseBirth(raw){
+    var s = toHalf(String(raw || '')).trim();
+    if (!s) return {date:null};
+
+    var ceHead = s.match(CE_HEAD);
+    if (ceHead) s = s.slice(ceHead[0].length).trim();
+
+    /* --- 和暦 --- */
+    if (!ceHead){
+      var m = s.match(ERA_HEAD);
+      if (m){
+        var era = findEra(m[1]);
+        if (!era) return {date:null, msg:'元号を読み取れませんでした。'};
+        var rawRest = s.slice(m[0].length).trim();
+        var usedGen = /^[元初]/.test(rawRest);   /* 「元年」と書いたか */
+        var rest = rawRest.replace(/[元初]/g,'1');
+        if (!rest) return {date:null};
+        var nums;
+        if (/^\d+$/.test(rest)){
+          if (rest.length === 6)      nums = [+rest.slice(0,2), +rest.slice(2,4), +rest.slice(4,6)];
+          else if (rest.length === 5) nums = [+rest.slice(0,1), +rest.slice(1,3), +rest.slice(3,5)];
+          else return {date:null};
+        } else { nums = splitNums(rest); }
+        if (nums.length < 3) return {date:null};
+        if (nums.length > 3) return {date:null, msg:'年・月・日の3つを入れてください。例：S33.3.15'};
+
+        var wy = nums[0], wm = nums[1], wd = nums[2];
+        if (wy < 1) return {date:null, msg:'年は1以上で入れてください。元年は「元」または「1」です。'};
+        if (wy > era.maxY) return {date:null, msg: era.n + 'は' + era.maxY + '年までです。'};
+        var gy = era.y + wy - 1;
+        if (!valid(gy, wm, wd)) return {date:null, msg:'その日付は存在しません。月と日を確認してください。'};
+        var wdt = d0(gy, wm, wd);
+        if (wdt >= MIN_DATE && (wdt < era.s || (era.end && wdt > era.end))){
+          var tail = era.end
+            ? era.n + yLabel(era.end.getFullYear()-era.y+1) + '年' + (era.end.getMonth()+1) + '月' + era.end.getDate() + '日まで'
+            : '現在まで続いています';
+          return {date:null, msg:'その日は' + era.n + 'にありません。' + era.n + 'は' + tail + '。'};
+        }
+        var done = finish(wdt, 'wa');
+        done.usedGen = usedGen;
+        return done;
+      }
+    }
+
+    /* --- 西暦 --- */
+    var cn;
+    if (/^\d+$/.test(s)){
+      if (s.length === 8) cn = [+s.slice(0,4), +s.slice(4,6), +s.slice(6,8)];
+      else return {date:null};
+    } else { cn = splitNums(s); }
+    if (cn.length < 3) return {date:null};
+    if (cn.length > 3) return {date:null, msg:'年・月・日の3つを入れてください。例：1958.3.15'};
+
+    var y = cn[0], mo = cn[1], d = cn[2];
+    if (y < 100) return {date:null, msg:'西暦は4桁で入れてください。和暦なら先頭に元号を付けます。例：S' + y + '.' + mo + '.' + d};
+    if (!valid(y, mo, d)) return {date:null, msg:'その日付は存在しません。月と日を確認してください。'};
+    return finish(d0(y, mo, d), 'ce');
+  }
+
+  /* ===== DOM ===== */
+  var $ = function(id){ return document.getElementById(id); };
+  var birth = $('birth'), asof = $('asof'), err = $('err'), result = $('result');
+  var tl = $('tl'), tlScroll = $('tl-scroll'), tlFoot = $('tl-foot'), tlNote = $('tl-note'), marks = $('marks');
+
+  asof.value = iso(today);
+
+  /* 先頭表記のボタン：西暦 ＋ 元号 */
+  function setHead(label){
+    var cur = toHalf(birth.value).trim();
+    var m = cur.match(CE_HEAD) || cur.match(ERA_HEAD);
+    birth.value = label + (m ? cur.slice(m[0].length) : cur);
+    birth.focus();
+    var end = birth.value.length;
+    try { birth.setSelectionRange(end, end); } catch(_){}
+    render();
+  }
+  (function buildChips(){
+    var box = $('chips');
+    var ce = document.createElement('button');
+    ce.type = 'button'; ce.textContent = '西暦'; ce.dataset.head = '西暦';
+    ce.addEventListener('click', function(){ setHead('西暦'); });
+    box.appendChild(ce);
+
+    var sep = document.createElement('span');
+    sep.className = 'sep'; sep.setAttribute('aria-hidden','true');
+    box.appendChild(sep);
+
+    ERAS.slice().reverse().forEach(function(e){
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = e.n; b.dataset.head = e.n;
+      b.addEventListener('click', function(){ setHead(e.n); });
+      box.appendChild(b);
+    });
+  })();
+
+  function markActiveChip(kind){
+    var s = toHalf(birth.value).trim();
+    var active = null;
+    var m = s.match(ERA_HEAD);
+    if (m){ var e = findEra(m[1]); if (e) active = e.n; }
+    else if (s.match(CE_HEAD) || (kind === 'ce')) active = '西暦';
+    Array.prototype.forEach.call($('chips').querySelectorAll('button'), function(b){
+      b.setAttribute('aria-pressed', String(b.dataset.head === active));
+    });
+  }
+
+  $('clear-birth').addEventListener('click', function(){ birth.value=''; birth.focus(); render(); });
+  $('today-btn').addEventListener('click', function(){ asof.value = iso(today); render(); });
+
+  /* 入力を離れたら、入れた体系のまま正式表記に整える */
+  birth.addEventListener('blur', function(){
+    var r = parseBirth(birth.value);
+    if (!r.date) return;
+    /* 書いた表記を尊重する（元年と書けば元年、1年と書けば1年） */
+    birth.value = (r.kind === 'wa') ? fmtWareki(r.date, !r.usedGen) : fmtSeireki(r.date);
+  });
+  birth.addEventListener('keydown', function(ev){ if (ev.key === 'Enter') birth.blur(); });
+
+  function readAsOf(){
+    if (!asof.value) return today;
+    var p = asof.value.split('-');
+    var dt = d0(parseInt(p[0],10), parseInt(p[1],10), parseInt(p[2],10));
+    if (isNaN(dt.getTime()) || dt < MIN_DATE) return today;
+    return dt;
+  }
+
+  /* ===== 描画 ===== */
+  function render(){
+    var r = parseBirth(birth.value);
+    err.hidden = !r.msg;
+    if (r.msg) err.textContent = r.msg;
+    markActiveChip(r.kind);
+
+    var at = readAsOf();
+    var aw = fmtWareki(at);
+    $('asof-wa').textContent = aw || '';
+
+    if (!r.date){
+      result.className = 'result empty';
+      renderTable(null, at);
+      return;
+    }
+    result.className = 'result';
+    var b = r.date;
+    $('out-wa').textContent = fmtWareki(b);
+    $('out-ce').textContent = fmtSeireki(b);
+
+    var a = ageAt(b, at), mo = monthsAt(b, at);
+    if (a < 0){
+      $('out-age').innerHTML = '—<span class="u">歳</span>';
+      $('out-age-sub').textContent = '基準日が生年月日より前です。';
+    } else {
+      $('out-age').innerHTML = a + '<span class="u">歳</span>';
+      $('out-age-sub').textContent = a + '歳' + (mo - a*12) + 'か月　／　' + (aw || fmtSeireki(at)) + ' 時点';
+    }
+    renderTable(b, at);
+  }
+
+  function renderTable(b, at){
+    var nowY = at.getFullYear();
+    var first = b ? b.getFullYear() : MIN_YEAR;
+    var last  = b ? Math.max(nowY + 5, b.getFullYear() + 100) : nowY + 10;
+    var ms = (b && marks.checked) ? milestones(b) : {};
+    var frag = document.createDocumentFragment();
+
+    for (var y = first; y <= last; y++){
+      ERAS.forEach(function(e){
+        if (e.s.getFullYear() === y && y > first){
+          var g = document.createElement('div');
+          g.className = 'gengo';
+          g.innerHTML = '<span>' + y + '.' + (e.s.getMonth()+1) + '.' + e.s.getDate() + '　' + e.n + 'に改元</span>';
+          frag.appendChild(g);
+        }
+      });
+      var cls = 'row';
+      if (y === nowY) cls += ' now';
+      else if (y > nowY) cls += ' future';
+      if (ms[y]) cls += ' mark';
+      var note = ms[y] || '';
+      if (y === nowY) note = note ? note + '　／　基準日' : '基準日';
+
+      var row = document.createElement('div');
+      row.className = cls;
+      if (y === nowY) row.id = 'row-now';
+      var waHtml = yearParts(y).map(function(p){
+        return '<i' + (p.nw ? ' class="nw"' : '') + '>' + p.t + '</i>';
+      }).join('');
+
+      row.innerHTML =
+        '<span class="ce">' + y + '</span>' +
+        '<span class="wa">' + waHtml + '</span>' +
+        '<span class="ag">' + (b ? (y - b.getFullYear()) : '') + '</span>' +
+        '<span class="note">' + note + '</span>';
+      frag.appendChild(row);
+    }
+
+    tl.innerHTML = '';
+    tl.appendChild(frag);
+    tlFoot.hidden = !b;
+    if (b) tlNote.textContent = '年齢は各年の誕生日（' + (b.getMonth()+1) + '月' + b.getDate() + '日）を迎えたあとの満年齢です。';
+
+    var nowRow = document.getElementById('row-now');
+    if (nowRow) tlScroll.scrollTop = Math.max(0, nowRow.offsetTop - tlScroll.clientHeight/2 + 20);
+  }
+
+  /* ===== コピー ===== */
+  function copyText(t){
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = t; ta.setAttribute('readonly','');
+      ta.style.position = 'fixed'; ta.style.top = '-1000px';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch(e){}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      return navigator.clipboard.writeText(t).catch(fallback);
+    }
+    fallback();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.copy'), function(btn){
+    btn.addEventListener('click', function(){
+      var t = $(btn.dataset.src).textContent;
+      if (!t || t === '—') return;
+      copyText(t);
+      var old = btn.textContent;
+      btn.textContent = 'コピーした';
+      btn.classList.add('done');
+      setTimeout(function(){ btn.textContent = old; btn.classList.remove('done'); }, 1400);
+    });
+  });
+
+  ['input','change'].forEach(function(ev){
+    [birth, asof, marks].forEach(function(el){ el.addEventListener(ev, render); });
+  });
+
+  render();
+})();
+</script></body></html>
